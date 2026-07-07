@@ -60,6 +60,7 @@ const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number];
 // ─── Mock Data ────────────────────────────────────────────────────
 
 const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+const DAY_NAMES = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 const TODAY_INDEX = 3; // Thursday is "today"
 
 const choresByDay: Record<string, ChoreItem[]> = {
@@ -380,7 +381,10 @@ export default function Chores() {
               {DAYS.map((day, i) => (
                 <button
                   key={day}
+                  type="button"
                   onClick={() => setSelectedDay(i)}
+                  aria-pressed={i === selectedDay}
+                  aria-label={`${DAY_NAMES[i]}${i === TODAY_INDEX ? ' (today)' : ''}`}
                   className={`flex-shrink-0 px-3.5 py-1.5 rounded-tag text-[12px] font-medium transition-colors duration-200 ${
                     i === selectedDay
                       ? 'bg-accent-blue text-white'
@@ -404,19 +408,28 @@ export default function Chores() {
                 transition={{ duration: 0.2 }}
                 className="space-y-1"
               >
+                {currentChores.length === 0 && (
+                  <div className="py-10 text-center">
+                    <p className="text-[14px] font-medium text-text-primary">No chores today!</p>
+                    <p className="text-[12px] text-text-secondary mt-1">Enjoy the day off — you earned it.</p>
+                  </div>
+                )}
                 {currentChores.map((chore, i) => {
                   const member = getMember(chore.assigneeId);
                   const statusStyle = getStatusStyle(chore.status);
                   return (
-                    <motion.div
+                    <motion.button
                       key={chore.id}
+                      type="button"
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.3, delay: i * 0.04, ease: easeOutExpo }}
-                      className="flex items-center gap-3 py-3 px-2 rounded-lg hover:bg-surface-overlay transition-colors group cursor-pointer"
+                      className="w-full text-left flex items-center gap-3 py-3 px-2 rounded-lg hover:bg-surface-overlay transition-colors group cursor-pointer"
                       onClick={() => toggleChore(selectedDayName, chore.id)}
+                      aria-pressed={chore.status === 'done'}
+                      aria-label={`${chore.title} — ${statusStyle.label}${member ? `, assigned to ${member.firstName}` : ''}`}
                     >
-                      <GripVertical className="w-3 h-3 text-text-muted opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" />
+                      <GripVertical className="w-3 h-3 text-text-muted opacity-0 group-hover:opacity-100 transition-opacity flex-shrink-0" aria-hidden="true" />
                       <Checkbox checked={chore.status === 'done'} status={chore.status} />
                       <span
                         className={`flex-1 text-[13px] ${
@@ -429,13 +442,14 @@ export default function Chores() {
                         {statusStyle.label}
                       </span>
                       {member && (
-                        <div
+                        <span
                           className="w-5 h-5 rounded-full border border-white flex-shrink-0"
                           style={{ backgroundColor: member.color }}
                           title={member.firstName}
+                          aria-hidden="true"
                         />
                       )}
-                    </motion.div>
+                    </motion.button>
                   );
                 })}
               </motion.div>
@@ -589,7 +603,8 @@ export default function Chores() {
           </button>
         }
       >
-        <div className="space-y-1">
+        <div className="overflow-x-auto">
+        <div className="space-y-1 min-w-[480px]">
           {leaderboard.map((entry, i) => {
             const member = getMember(entry.memberId);
             return (
@@ -670,6 +685,7 @@ export default function Chores() {
               </motion.div>
             );
           })}
+        </div>
         </div>
       </DashboardCard>
     </div>

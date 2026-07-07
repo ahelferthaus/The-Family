@@ -110,7 +110,10 @@ export default function AllowanceBudgets() {
         {orderedMembers.map((member) => (
           <button
             key={member.id}
+            type="button"
             onClick={() => setActiveMember(member)}
+            aria-pressed={activeMember.id === member.id}
+            aria-label={`Show ${member.name}'s budget`}
             className={`relative w-8 h-8 rounded-full overflow-hidden transition-all duration-200 ${
               activeMember.id === member.id
                 ? 'ring-2 ring-accent-blue ring-offset-1'
@@ -190,8 +193,9 @@ export default function AllowanceBudgets() {
               >
                 <div className="flex items-center justify-between mb-1">
                   <span className="text-[13px] text-text-primary">{bucket.label}</span>
-                  <span className="text-[11px] font-mono text-text-secondary">
+                  <span className={`text-[11px] font-mono ${bucket.spent > bucket.budget ? 'text-accent-coral font-medium' : 'text-text-secondary'}`}>
                     ${bucket.spent.toFixed(2)} / ${bucket.budget.toFixed(2)}
+                    {bucket.spent > bucket.budget && ' · over'}
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-tag overflow-hidden" style={{ backgroundColor: bucket.bgColor }}>

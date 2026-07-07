@@ -77,7 +77,9 @@ export default function TransactionHistory() {
         {filterTabs.map((tab) => (
           <button
             key={tab}
+            type="button"
             onClick={() => setActiveFilter(tab)}
+            aria-pressed={activeFilter === tab}
             className={`px-3.5 py-1.5 rounded-tag text-[13px] font-medium transition-all duration-200 ${
               activeFilter === tab
                 ? 'bg-bg-dark text-white'
@@ -100,6 +102,16 @@ export default function TransactionHistory() {
             transition={{ duration: 0.2 }}
             className="space-y-1"
           >
+            {filteredTransactions.length === 0 && (
+              <div className="py-12 text-center">
+                <p className="text-[14px] font-medium text-text-primary">Nothing here yet</p>
+                <p className="text-[12px] text-text-secondary mt-1">
+                  {activeFilter === 'Give'
+                    ? 'When someone gives, it shows up here — a nice moment to celebrate.'
+                    : 'New activity will show up here as the week goes on.'}
+                </p>
+              </div>
+            )}
             {filteredTransactions.map((transaction, index) => {
               const Icon = getCategoryIcon(transaction.category);
               const catColor = getCategoryColor(transaction.category);

@@ -34,8 +34,12 @@ export default function MonthlyStatement() {
             <p className="text-[11px] text-text-secondary">{statementSummary.month}</p>
           </div>
         </div>
-        <button className="flex items-center gap-1.5 px-3 py-1.5 border border-border-light rounded-btn text-[13px] text-text-secondary hover:bg-surface-overlay transition-colors">
-          <Download className="w-3.5 h-3.5" />
+        <button
+          type="button"
+          aria-label="Download statement"
+          className="flex items-center gap-1.5 px-3 py-1.5 border border-border-light rounded-btn text-[13px] text-text-secondary hover:bg-surface-overlay transition-colors"
+        >
+          <Download className="w-3.5 h-3.5" aria-hidden="true" />
           <span className="hidden sm:inline">Download</span>
         </button>
       </div>
@@ -51,13 +55,13 @@ export default function MonthlyStatement() {
         <div className="p-3 rounded-btn bg-accent-green-soft/50">
           <p className="text-[11px] text-accent-green mb-1">Income</p>
           <p className="text-[13px] font-mono font-medium text-accent-green">
-            +${statementSummary.income.toFixed(2)}
+            +${statementSummary.income.toLocaleString('en-US', { minimumFractionDigits: 2 })}
           </p>
         </div>
         <div className="p-3 rounded-btn bg-accent-coral-soft/50">
           <p className="text-[11px] text-accent-coral mb-1">Expenses</p>
           <p className="text-[13px] font-mono font-medium text-accent-coral">
-            -${statementSummary.expenses.toFixed(2)}
+            -${statementSummary.expenses.toLocaleString('en-US', { minimumFractionDigits: 2 })}
           </p>
         </div>
         <div className="p-3 rounded-btn bg-accent-gold-soft/50">
@@ -78,7 +82,7 @@ export default function MonthlyStatement() {
             <ArrowDownRight className="w-3.5 h-3.5 text-accent-coral" />
           )}
           <span className={`text-[13px] font-mono font-medium ${isPositive ? 'text-accent-green' : 'text-accent-coral'}`}>
-            {isPositive ? '+' : '-'}${Math.abs(netChange).toFixed(2)}
+            {isPositive ? '+' : '-'}${Math.abs(netChange).toLocaleString('en-US', { minimumFractionDigits: 2 })}
           </span>
         </div>
       </div>

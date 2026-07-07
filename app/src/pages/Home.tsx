@@ -3,8 +3,8 @@ import { motion } from 'framer-motion';
 import { Link } from 'react-router';
 import {
   TrendingUp,
-  Dumbbell,
-  GraduationCap,
+  Users,
+  CheckSquare,
   MessageCircle,
   ArrowRight,
   DollarSign,
@@ -34,10 +34,10 @@ const easeOutExpo = [0.16, 1, 0.3, 1] as [number, number, number, number];
 // ─── Quick Access Cards ───────────────────────────────────────────
 
 const quickAccessItems = [
-  { icon: TrendingUp, label: 'Financial Literacy', subLabel: 'Budgeting Tips', accent: 'text-accent-gold', bg: 'bg-accent-gold-soft', path: '/money' },
-  { icon: Dumbbell, label: 'Fitness Hub', subLabel: 'Workout Logs', accent: 'text-accent-blue', bg: 'bg-accent-blue-soft', path: '/sports' },
-  { icon: GraduationCap, label: 'College Planning', subLabel: 'Application Tracker', accent: 'text-accent-purple', bg: 'bg-accent-purple-soft', path: '/college' },
-  { icon: MessageCircle, label: 'Family Chat', subLabel: 'Open Communication', accent: 'text-accent-green', bg: 'bg-accent-green-soft', path: '/meetings' },
+  { icon: Users, label: 'Weekly Meeting', subLabel: 'Your Sunday Ritual', accent: 'text-accent-blue', bg: 'bg-accent-blue-soft', path: '/meetings' },
+  { icon: TrendingUp, label: 'Money & Allowance', subLabel: 'Spend, Save, Give', accent: 'text-accent-gold', bg: 'bg-accent-gold-soft', path: '/money' },
+  { icon: CheckSquare, label: 'Chores & Tasks', subLabel: 'Who Does What', accent: 'text-accent-green', bg: 'bg-accent-green-soft', path: '/chores' },
+  { icon: MessageCircle, label: 'Family Requests', subLabel: 'Ask & Approve', accent: 'text-accent-purple', bg: 'bg-accent-purple-soft', path: '/requests' },
 ];
 
 // ─── Home Page ────────────────────────────────────────────────────
@@ -58,7 +58,7 @@ export default function Home() {
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: easeOutExpo }}
-        className="flex items-start justify-between"
+        className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"
       >
         <div>
           <h1 className="font-semibold text-[28px] text-text-primary tracking-tight">
@@ -75,9 +75,11 @@ export default function Home() {
         </div>
 
         {/* Role Switcher */}
-        <div className="flex items-center bg-white border border-border-light rounded-btn p-0.5">
+        <div className="flex items-center self-start bg-white border border-border-light rounded-btn p-0.5" role="group" aria-label="View as">
           <button
+            type="button"
             onClick={() => setRole('parent')}
+            aria-pressed={role === 'parent'}
             className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium transition-all duration-200 ${
               role === 'parent'
                 ? 'bg-bg-dark text-white'
@@ -87,7 +89,9 @@ export default function Home() {
             Parent
           </button>
           <button
+            type="button"
             onClick={() => setRole('teen')}
+            aria-pressed={role === 'teen'}
             className={`px-4 py-1.5 rounded-[7px] text-[13px] font-medium transition-all duration-200 ${
               role === 'teen'
                 ? 'bg-bg-dark text-white'

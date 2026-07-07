@@ -92,7 +92,9 @@ Parents get a clear dashboard. Kids get independence and structure. Everyone win
 ```bash
 # Clone the repo
 git clone https://github.com/ahelferthaus/The-Family.git
-cd The-Family
+
+# The frontend lives in app/
+cd The-Family/app
 
 # Install dependencies
 npm install
@@ -104,7 +106,7 @@ npm run dev
 npm run build
 ```
 
-The dev server starts at `http://localhost:5173`
+The dev server starts at `http://localhost:3000` (see `app/vite.config.ts`)
 
 ### Deploy to Vercel
 
@@ -120,7 +122,10 @@ vercel --prod
 
 ## Project Structure
 
+Product docs (`schema.sql`, vision, roadmap, guides) live at the repo root. The frontend prototype lives in `app/`:
+
 ```
+app/
 ├── public/                    # Static assets (avatars, images)
 ├── src/
 │   ├── components/
@@ -151,20 +156,17 @@ vercel --prod
 │   ├── App.tsx               # Routes
 │   ├── main.tsx              # Entry point
 │   └── index.css             # Global styles
+├── tailwind.config.js        # Tailwind theme config
+├── vite.config.ts            # Vite configuration
+└── package.json
+
+# Repo root (docs)
 ├── schema.sql                # Supabase database schema
 ├── roadmap.md                # Implementation roadmap
 ├── PRODUCT_VISION.md         # Product vision
 ├── INTEGRATION_GUIDE.md      # Backend integration guide
 ├── PRIVACY_SAFETY.md         # Privacy considerations
-├── MONETIZATION.md           # Monetization strategy
-├── design/                   # Design documents (from prototype phase)
-│   ├── design.md             # Global design system
-│   ├── home.md               # Home page design
-│   ├── money.md              # Money page design
-│   └── ...                   # Per-page designs
-├── tailwind.config.js        # Tailwind theme config
-├── vite.config.ts            # Vite configuration
-└── package.json
+└── MONETIZATION.md           # Monetization strategy
 ```
 
 ---

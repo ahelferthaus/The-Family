@@ -15,11 +15,11 @@ export default function Money() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
       >
-        <h1 className="font-semibold text-[28px] text-text-primary tracking-[-0.02em] leading-tight">
+        <h1 className="font-semibold text-[28px] text-text-primary tracking-tight">
           Money & Allowance
         </h1>
         <p className="text-[13px] text-text-secondary mt-1">
-          Track spending, savings, and goals
+          Spend, save, and give — together
         </p>
       </motion.div>
 

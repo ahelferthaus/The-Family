@@ -127,6 +127,43 @@ const SECTIONS = [
   { id: 7, title: 'Goals for Next Week', icon: Target, color: 'text-accent-blue', bg: 'bg-accent-blue-soft' },
 ];
 
+// ─── Confetti ─────────────────────────────────────────────────────
+
+const CONFETTI_COLORS = ['#D4A843', '#4A7CFF', '#4CAF7A', '#E87A5D', '#8E6BC9'];
+
+interface ConfettiPiece {
+  x: number;
+  y: number;
+  scale: number;
+  rotate: number;
+  color: string;
+  shape: 'square' | 'circle' | 'strip';
+  delay: number;
+}
+
+const CONFETTI_SHAPES: ConfettiPiece['shape'][] = ['square', 'circle', 'strip'];
+
+// Generated in the start/end handlers (not during render) so pieces
+// don't re-randomize on every timer re-render.
+const makeConfettiPieces = (count = 60): ConfettiPiece[] =>
+  Array.from({ length: count }, (_, i) => ({
+    x: (Math.random() - 0.5) * (typeof window !== 'undefined' ? window.innerWidth : 1200),
+    y: (Math.random() - 0.5) * (typeof window !== 'undefined' ? window.innerHeight : 800),
+    scale: Math.random() * 0.9 + 0.4,
+    rotate: (Math.random() - 0.5) * 1080,
+    color: CONFETTI_COLORS[i % CONFETTI_COLORS.length],
+    shape: CONFETTI_SHAPES[i % CONFETTI_SHAPES.length],
+    delay: Math.random() * 0.25,
+  }));
+
+const confettiShapeClass = (shape: ConfettiPiece['shape']) => {
+  switch (shape) {
+    case 'circle': return 'w-2 h-2 rounded-full';
+    case 'strip': return 'w-1.5 h-3.5 rounded-sm';
+    default: return 'w-2 h-2 rounded-sm';
+  }
+};
+
 // ─── Main Component ───────────────────────────────────────────────
 
 export default function Meetings() {
@@ -141,6 +178,7 @@ export default function Meetings() {
   const [newIssueText, setNewIssueText] = useState('');
   const [newActionText, setNewActionText] = useState('');
   const [showConfetti, setShowConfetti] = useState(false);
+  const [confettiPieces, setConfettiPieces] = useState<ConfettiPiece[]>([]);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Timer
@@ -159,17 +197,23 @@ export default function Meetings() {
     return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`;
   };
 
+  const celebrate = () => {
+    setConfettiPieces(makeConfettiPieces());
+    setShowConfetti(true);
+    setTimeout(() => setShowConfetti(false), 2500);
+  };
+
   const startMeeting = () => {
     setPhase('active');
     setCurrentSection(0);
     setCompletedSections(new Set());
-    setShowConfetti(true);
-    setTimeout(() => setShowConfetti(false), 2500);
+    celebrate();
   };
 
   const endMeeting = () => {
     setPhase('complete');
     setCompletedSections(new Set([0, 1, 2, 3, 4, 5, 6, 7]));
+    celebrate();
   };
 
   const markSectionComplete = (sectionId: number) => {
@@ -222,7 +266,7 @@ export default function Meetings() {
             transition={{ duration: 2.5 }}
             className="fixed inset-0 z-50 pointer-events-none overflow-hidden"
           >
-            {Array.from({ length: 40 }).map((_, i) => (
+            {confettiPieces.map((piece, i) => (
               <motion.div
                 key={i}
                 initial={{
@@ -232,17 +276,15 @@ export default function Meetings() {
                   opacity: 1,
                 }}
                 animate={{
-                  x: (Math.random() - 0.5) * (typeof window !== 'undefined' ? window.innerWidth : 1200),
-                  y: (Math.random() - 0.5) * (typeof window !== 'undefined' ? window.innerHeight : 800),
-                  scale: Math.random() * 0.8 + 0.2,
+                  x: piece.x,
+                  y: piece.y + 120, // gentle gravity drift as pieces settle
+                  scale: piece.scale,
                   opacity: 0,
-                  rotate: Math.random() * 720,
+                  rotate: piece.rotate,
                 }}
-                transition={{ duration: 2, ease: 'easeOut' }}
-                className="absolute w-2 h-2 rounded-sm"
-                style={{
-                  backgroundColor: ['#D4A843', '#4A7CFF', '#4CAF7A', '#E87A5D', '#8E6BC9'][i % 5],
-                }}
+                transition={{ duration: 2.2, delay: piece.delay, ease: 'easeOut' }}
+                className={`absolute ${confettiShapeClass(piece.shape)}`}
+                style={{ backgroundColor: piece.color }}
               />
             ))}
           </motion.div>
@@ -264,16 +306,21 @@ export default function Meetings() {
         {/* Start/End Meeting Button */}
         <div className="mt-5">
           {phase === 'ready' && (
-            <motion.button
-              initial={{ scale: 1 }}
-              animate={{ scale: [1, 1.03, 1] }}
-              transition={{ duration: 2, repeat: Infinity }}
-              onClick={startMeeting}
-              className="inline-flex items-center gap-2 px-6 py-3 bg-accent-green text-white rounded-btn text-[14px] font-semibold hover:opacity-90 transition-opacity shadow-lg"
-            >
-              <Play className="w-5 h-5 fill-white" />
-              Start Meeting
-            </motion.button>
+            <div className="flex flex-col items-center gap-2">
+              <motion.button
+                initial={{ scale: 1 }}
+                animate={{ scale: [1, 1.03, 1] }}
+                transition={{ duration: 2, repeat: Infinity }}
+                onClick={startMeeting}
+                className="inline-flex items-center gap-2 px-6 py-3 bg-accent-green text-white rounded-btn text-[14px] font-semibold hover:opacity-90 transition-opacity shadow-lg"
+              >
+                <Play className="w-5 h-5 fill-white" aria-hidden="true" />
+                Start Meeting
+              </motion.button>
+              <p className="text-[11px] text-text-muted">
+                8 quick sections &middot; about 30 minutes &middot; everyone gets a turn
+              </p>
+            </div>
           )}
           {phase === 'active' && (
             <button
@@ -285,10 +332,20 @@ export default function Meetings() {
             </button>
           )}
           {phase === 'complete' && (
-            <div className="inline-flex items-center gap-2 px-6 py-3 bg-accent-green-soft text-accent-green rounded-btn text-[14px] font-semibold">
-              <CheckCircle className="w-5 h-5" />
-              Meeting Complete
-            </div>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] as [number, number, number, number] }}
+              className="inline-flex flex-col items-center gap-1 px-8 py-4 bg-accent-green-soft rounded-card"
+            >
+              <div className="flex items-center gap-2 text-accent-green text-[15px] font-semibold">
+                <CheckCircle className="w-5 h-5" aria-hidden="true" />
+                Great meeting, Hartleys!
+              </div>
+              <p className="text-[12px] text-text-secondary">
+                {formatTime(elapsed)} together &middot; {actionItems.length} action item{actionItems.length === 1 ? '' : 's'} for the week &middot; see you next Sunday
+              </p>
+            </motion.div>
           )}
         </div>
       </motion.div>
@@ -372,8 +429,11 @@ export default function Meetings() {
               </motion.div>
             );
           })}
-          <button className="min-w-[100px] border-2 border-dashed border-border-light rounded-card flex flex-col items-center justify-center gap-1 text-text-muted hover:border-accent-blue hover:text-accent-blue transition-colors flex-shrink-0">
-            <Plus className="w-5 h-5" />
+          <button
+            type="button"
+            className="min-w-[100px] min-h-[120px] border-2 border-dashed border-border-light rounded-card flex flex-col items-center justify-center gap-1 text-text-muted hover:border-accent-gold hover:text-accent-gold transition-colors flex-shrink-0"
+          >
+            <Plus className="w-5 h-5" aria-hidden="true" />
             <span className="text-[11px] font-medium">Add a Win</span>
           </button>
         </div>
@@ -640,7 +700,10 @@ export default function Meetings() {
               >
                 <GripVertical className="w-3.5 h-3.5 text-text-muted flex-shrink-0 cursor-grab" />
                 <button
+                  type="button"
                   onClick={() => toggleIssue(issue.id)}
+                  aria-pressed={issue.discussed}
+                  aria-label={`Mark "${issue.text}" as discussed`}
                   className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                     issue.discussed
                       ? 'bg-accent-green border-accent-green'
@@ -674,13 +737,16 @@ export default function Meetings() {
             onChange={(e) => setNewIssueText(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && addIssue()}
             placeholder="Add a topic..."
+            aria-label="Add a topic to discuss"
             className="flex-1 h-10 px-3 border border-border-light rounded-btn text-[13px] text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-coral focus:ring-2 focus:ring-accent-coral/20 transition-all"
           />
           <button
+            type="button"
             onClick={addIssue}
-            className="p-2 bg-accent-coral text-white rounded-btn hover:opacity-90 transition-opacity"
+            aria-label="Add topic"
+            className="p-2.5 bg-accent-coral text-white rounded-btn hover:opacity-90 transition-opacity"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-4 h-4" aria-hidden="true" />
           </button>
         </div>
       </MeetingSection>
@@ -740,7 +806,10 @@ export default function Meetings() {
                   className={`flex items-center gap-2.5 py-2 transition-all ${item.done ? 'opacity-50' : ''}`}
                 >
                   <button
+                    type="button"
                     onClick={() => toggleAction(item.id)}
+                    aria-pressed={item.done}
+                    aria-label={`Mark "${item.text}" as done`}
                     className={`w-5 h-5 rounded-full border-2 flex items-center justify-center flex-shrink-0 transition-all ${
                       item.done
                         ? 'bg-accent-green border-accent-green'
@@ -770,13 +839,16 @@ export default function Meetings() {
               onChange={(e) => setNewActionText(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && addAction()}
               placeholder="Add an action item..."
+              aria-label="Add an action item"
               className="flex-1 h-10 px-3 border border-border-light rounded-btn text-[13px] text-text-primary placeholder:text-text-muted focus:outline-none focus:border-accent-blue focus:ring-2 focus:ring-accent-blue/20 transition-all"
             />
             <button
+              type="button"
               onClick={addAction}
-              className="p-2 bg-accent-blue text-white rounded-btn hover:opacity-90 transition-opacity"
+              aria-label="Add action item"
+              className="p-2.5 bg-accent-blue text-white rounded-btn hover:opacity-90 transition-opacity"
             >
-              <Plus className="w-4 h-4" />
+              <Plus className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
         </div>
@@ -844,6 +916,12 @@ function MeetingSection({
   const section = SECTIONS[sectionId];
   const SIcon = section.icon;
 
+  // Gently open the section when the meeting reaches it, so the family
+  // never has to hunt for where they are in the agenda.
+  useEffect(() => {
+    if (phase === 'active' && status === 'current') setExpanded(true);
+  }, [phase, status]);
+
   const isAccessible = phase === 'complete' || status !== 'locked';
 
   return (
@@ -857,58 +935,60 @@ function MeetingSection({
           : 'border-border-light shadow-card'
       } ${!isAccessible ? 'opacity-60' : ''}`}
     >
-      {/* Section Header */}
-      <button
-        onClick={() => isAccessible && setExpanded(!expanded)}
-        className={`w-full flex items-center justify-between p-5 transition-colors ${
-          isAccessible ? 'hover:bg-surface-overlay cursor-pointer' : 'cursor-not-allowed'
-        }`}
-      >
-        <div className="flex items-center gap-3">
-          <div className={`w-8 h-8 ${section.bg} rounded-full flex items-center justify-center`}>
-            <SIcon className={`w-4 h-4 ${section.color}`} />
+      {/* Section Header — expand toggle and Done are separate buttons (no nesting) */}
+      <div className="w-full flex items-center justify-between gap-2 p-5">
+        <button
+          type="button"
+          onClick={() => isAccessible && setExpanded(!expanded)}
+          disabled={!isAccessible}
+          aria-expanded={expanded}
+          aria-label={`${section.title}${isAccessible ? '' : ' (locked until the meeting reaches it)'}`}
+          className={`flex-1 min-w-0 flex items-center gap-3 -m-2 p-2 rounded-btn text-left transition-colors ${
+            isAccessible ? 'hover:bg-surface-overlay cursor-pointer' : 'cursor-not-allowed'
+          }`}
+        >
+          <div className={`w-8 h-8 ${section.bg} rounded-full flex items-center justify-center flex-shrink-0`}>
+            <SIcon className={`w-4 h-4 ${section.color}`} aria-hidden="true" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
-              <span className="text-[11px] text-text-muted font-mono">{sectionId + 1}</span>
-              <h3 className="text-[15px] font-semibold text-text-primary">{section.title}</h3>
-            </div>
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="text-[11px] text-text-muted font-mono" aria-hidden="true">{sectionId + 1}</span>
+            <h3 className="text-[15px] font-semibold text-text-primary truncate">{section.title}</h3>
           </div>
           {status === 'completed' && (
             <motion.div
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ type: 'spring', stiffness: 400, damping: 15 }}
+              className="flex-shrink-0"
             >
-              <CheckCircle className="w-5 h-5 text-accent-green" />
+              <CheckCircle className="w-5 h-5 text-accent-green" aria-label="Completed" />
             </motion.div>
           )}
           {status === 'current' && phase === 'active' && (
-            <span className="px-2 py-0.5 rounded-tag bg-accent-blue-soft text-accent-blue text-[10px] font-medium">
+            <span className="px-2 py-0.5 rounded-tag bg-accent-blue-soft text-accent-blue text-[10px] font-medium flex-shrink-0">
               Current
             </span>
           )}
-        </div>
-        <div className="flex items-center gap-2">
+        </button>
+        <div className="flex items-center gap-2 flex-shrink-0">
           {status === 'current' && phase === 'active' && (
             <button
-              onClick={(e) => {
-                e.stopPropagation();
-                onComplete();
-              }}
+              type="button"
+              onClick={onComplete}
+              aria-label={`Mark ${section.title} done and move on`}
               className="px-3 py-1.5 bg-accent-green text-white rounded-tag text-[11px] font-medium hover:opacity-90 transition-opacity flex items-center gap-1"
             >
-              <CheckCircle className="w-3 h-3" />
+              <CheckCircle className="w-3 h-3" aria-hidden="true" />
               Done
             </button>
           )}
           {expanded ? (
-            <ChevronUp className="w-4 h-4 text-text-secondary" />
+            <ChevronUp className="w-4 h-4 text-text-secondary" aria-hidden="true" />
           ) : (
-            <ChevronDown className="w-4 h-4 text-text-secondary" />
+            <ChevronDown className="w-4 h-4 text-text-secondary" aria-hidden="true" />
           )}
         </div>
-      </button>
+      </div>
 
       {/* Section Content */}
       <AnimatePresence>
