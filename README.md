@@ -2,7 +2,35 @@
 
 A comprehensive family operating system for budgeting, allowances, goals, school, sports, schedules, college planning, chores, financial literacy, family communication, and personal development.
 
-**Live Prototype:** https://domh7faeutxju.kimi.page
+**Live Prototype:** the kimi.page URL in earlier revisions of this file is dead. Run it locally.
+
+## Family members and passcodes
+
+The owner adds each family member on `/family` and can give each one a passcode.
+Picking your name on the lock screen and entering that code opens your own
+section at `/me`.
+
+**This is a device lock, not an account.** It keeps family members out of each
+other's sections on the shared device it runs on. It does not protect anything
+from someone who can open the browser's developer tools or copy its files, and
+it does not work on anyone else's phone or laptop. Passcodes are stored as
+salted PBKDF2-SHA-256 hashes, never in readable form, and five wrong tries lock
+that member out for a minute — but the check still happens in the browser, so
+the browser can be told to skip it.
+
+Real per-member accounts arrive with the Supabase step in
+`INTEGRATION_GUIDE.md`. The seam is already in place: every screen reads
+`useAuth()` from `src/lib/authContext.ts`, and only `src/lib/auth.tsx` knows
+where the check happens.
+
+Two things follow from the owner setting the passcodes:
+
+- The owner knows every code, so an owner can open any section. Each member's
+  section marks which panels a parent can see and which are the member's own,
+  following `PRIVACY_SAFETY.md`, but the marking is a stated agreement rather
+  than an enforced boundary.
+- Nobody has a passcode on a fresh install, including the owner. Set yours
+  first, or anyone opening the app can administer the family.
 
 ---
 
@@ -35,6 +63,8 @@ Parents get a clear dashboard. Kids get independence and structure. Everyone win
 | **Requests** | `/requests` | Kid requests with parent approval workflow |
 | **Family Meeting** | `/meetings` | Weekly structured meeting — the signature feature |
 | **AI Assistant** | `/ai` | Chat interface with weekly summaries, suggestions |
+| **My Section** | `/me` | The signed-in member's own section, split into what parents can see and what is theirs alone |
+| **Family** | `/family` | Owner-only: add members, set and reset their passcodes |
 
 ### Documentation
 

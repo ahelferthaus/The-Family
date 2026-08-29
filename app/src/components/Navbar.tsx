@@ -14,18 +14,21 @@ import {
   Sparkles,
   Settings,
   HelpCircle,
+  UserCircle,
+  LogOut,
   ChevronDown,
   ChevronUp,
   Star,
   Menu,
   X,
 } from 'lucide-react';
-import { familyMembers } from '@/data/mockData';
+import { useAuth } from '@/lib/authContext';
 
 // The weekly meeting + money/chores loop is the heart of the app,
 // so those live right under Home. College stays, but lower down.
 const navItems = [
   { path: '/', label: 'Home', icon: LayoutDashboard },
+  { path: '/me', label: 'My Section', icon: UserCircle },
   { path: '/meetings', label: 'Meetings', icon: Users },
   { path: '/money', label: 'Money', icon: Wallet },
   { path: '/chores', label: 'Chores', icon: CheckSquare },
@@ -39,11 +42,13 @@ const navItems = [
 ];
 
 const bottomNavItems = [
+  { path: '/family', label: 'Family', icon: Users },
   { path: '/settings', label: 'Settings', icon: Settings },
   { path: '/help', label: 'Help', icon: HelpCircle },
 ];
 
 export default function Navbar() {
+  const { members, currentMember, signOut } = useAuth();
   const [membersOpen, setMembersOpen] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
@@ -99,14 +104,28 @@ export default function Navbar() {
             <Star className="w-4 h-4 text-accent-gold fill-accent-gold" aria-hidden="true" />
           </div>
           <h1 className="font-serif text-2xl text-text-primary tracking-tight">The Family</h1>
-          <div className="mt-4 flex flex-col items-center">
-            <img
-              src="/family-avatar.jpg"
-              alt="The Hartleys"
-              className="w-12 h-12 rounded-full object-cover border-2 border-border-light"
-            />
-            <span className="text-[13px] text-text-secondary mt-2 font-medium">The Hartleys</span>
-          </div>
+          {currentMember && (
+            <div className="mt-4 flex flex-col items-center">
+              <div
+                className="w-12 h-12 rounded-full flex items-center justify-center text-lg font-semibold text-white border-2 border-border-light"
+                style={{ backgroundColor: currentMember.color }}
+                aria-hidden="true"
+              >
+                {currentMember.firstName.charAt(0).toUpperCase()}
+              </div>
+              <span className="text-[13px] text-text-secondary mt-2 font-medium">
+                {currentMember.firstName}
+              </span>
+              <button
+                type="button"
+                onClick={signOut}
+                className="mt-1 flex items-center gap-1 text-[11px] text-text-muted hover:text-text-primary transition-colors"
+              >
+                <LogOut className="w-3 h-3" aria-hidden="true" />
+                Switch member
+              </button>
+            </div>
+          )}
         </div>
 
         {/* Nav Items */}
@@ -144,17 +163,20 @@ export default function Navbar() {
 
           {membersOpen && (
             <div className="ml-2 space-y-0.5">
-              {familyMembers.map((member) => (
+              {members.map((member) => (
                 <div
                   key={member.id}
-                  className="flex items-center gap-2.5 px-3 py-2 rounded-btn text-[13px] text-text-secondary hover:bg-surface-overlay transition-colors cursor-pointer"
+                  className="flex items-center gap-2.5 px-3 py-2 rounded-btn text-[13px] text-text-secondary"
                 >
                   <div
                     className="w-5 h-5 rounded-full flex-shrink-0 border border-white"
                     style={{ backgroundColor: member.color }}
                     aria-hidden="true"
                   />
-                  <span>{member.firstName}</span>
+                  <span className="flex-1">{member.firstName}</span>
+                  {member.id === currentMember?.id && (
+                    <span className="text-[10px] text-text-muted">you</span>
+                  )}
                 </div>
               ))}
             </div>
