@@ -121,7 +121,7 @@ export default function AIAssistant() {
     if (!text.trim()) return;
 
     const userMsg: ChatMessage = {
-      id: `u-${Date.now()}`,
+      id: `u-${crypto.randomUUID()}`,
       role: 'user',
       content: text,
       timestamp: formatTime(new Date()),
@@ -143,14 +143,14 @@ export default function AIAssistant() {
       }
 
       const aiMsg: ChatMessage = {
-        id: `a-${Date.now()}`,
+        id: `a-${crypto.randomUUID()}`,
         role: 'assistant',
         content: response,
         timestamp: formatTime(new Date()),
       };
       setMessages((prev) => [...prev, aiMsg]);
       setIsTyping(false);
-    }, 1200 + Math.random() * 800);
+    }, 1400);
   };
 
   const handleQuickPrompt = (prompt: string) => {

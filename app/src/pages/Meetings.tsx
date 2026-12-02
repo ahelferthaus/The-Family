@@ -915,12 +915,7 @@ function MeetingSection({
   const [expanded, setExpanded] = useState(false);
   const section = SECTIONS[sectionId];
   const SIcon = section.icon;
-
-  // Gently open the section when the meeting reaches it, so the family
-  // never has to hunt for where they are in the agenda.
-  useEffect(() => {
-    if (phase === 'active' && status === 'current') setExpanded(true);
-  }, [phase, status]);
+  const isExpanded = expanded || (phase === 'active' && status === 'current');
 
   const isAccessible = phase === 'complete' || status !== 'locked';
 
@@ -939,9 +934,9 @@ function MeetingSection({
       <div className="w-full flex items-center justify-between gap-2 p-5">
         <button
           type="button"
-          onClick={() => isAccessible && setExpanded(!expanded)}
+          onClick={() => isAccessible && setExpanded(!isExpanded)}
           disabled={!isAccessible}
-          aria-expanded={expanded}
+          aria-expanded={isExpanded}
           aria-label={`${section.title}${isAccessible ? '' : ' (locked until the meeting reaches it)'}`}
           className={`flex-1 min-w-0 flex items-center gap-3 -m-2 p-2 rounded-btn text-left transition-colors ${
             isAccessible ? 'hover:bg-surface-overlay cursor-pointer' : 'cursor-not-allowed'
@@ -982,7 +977,7 @@ function MeetingSection({
               Done
             </button>
           )}
-          {expanded ? (
+          {isExpanded ? (
             <ChevronUp className="w-4 h-4 text-text-secondary" aria-hidden="true" />
           ) : (
             <ChevronDown className="w-4 h-4 text-text-secondary" aria-hidden="true" />
@@ -992,7 +987,7 @@ function MeetingSection({
 
       {/* Section Content */}
       <AnimatePresence>
-        {expanded && isAccessible && (
+        {isExpanded && isAccessible && (
           <motion.div
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
